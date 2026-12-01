@@ -66,17 +66,17 @@ def color(
     """
     fg = COLORS.get(fg, fg)  # type: ignore
     bg = COLORS.get(bg, bg)  # type: ignore
-    if not any([fg, bg, bold]):
-        return text
     styles = []
     if bold:
         styles.append("1")
     if underline:
         styles.append("4")
-    if fg:
+    if fg or type(fg) is int:
         styles.append("38;5;{}".format(fg))
-    if bg:
+    if bg or type(bg) is int:
         styles.append("48;5;{}".format(bg))
+    if not styles:
+        return text
     return "\x1b[{}m{}\x1b[0m".format(";".join(styles), text)
 
 
