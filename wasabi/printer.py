@@ -226,7 +226,7 @@ class Printer(object):
         if exits is not None:
             sys.stdout.flush()
             sys.stderr.flush()
-            if self.no_print or no_print and exits != 0:
+            if (self.no_print or no_print) and exits != 0:
                 try:
                     raise RuntimeError(title.strip())
                 except Exception as e:
@@ -313,12 +313,14 @@ class Printer(object):
             t.start()
             try:
                 yield
-            except Exception as e:
+            except BaseException:
                 # Handle exception inside the with block
                 t.terminate()
+                t.join()
                 sys.stdout.write("\n")
-                raise (e)
+                raise
             t.terminate()
+            t.join()
             sys.stdout.write("\r\x1b[2K")  # erase line
             sys.stdout.flush()
 

@@ -71,8 +71,16 @@ def table(
             if i < len(data) - 1:
                 zipped_data.append(tuple(["" for i in item]))
         data = zipped_data
+    if header is not None:
+        header = list(header)
+    if footer is not None:
+        footer = list(footer)
+    if aligns is not None and not isinstance(aligns, str):
+        aligns = list(aligns)
     if widths == "auto":
         widths = _get_max_widths(data, header, footer, max_col)
+    else:
+        widths = list(widths)
     settings = {
         "widths": widths,
         "spacing": spacing,
@@ -131,13 +139,18 @@ def row(
     )
     cols: List[str] = []
     _aligns = (
-        [aligns for _ in data] if isinstance(aligns, str) else cast(List[str], aligns)
+        [aligns for _ in data]
+        if isinstance(aligns, str)
+        else (list(aligns) if aligns is not None else None)
     )
-    if not hasattr(widths, "__iter__") and widths != "auto":  # single number
-        widths = cast(List[int], [widths for _ in range(len(data))])
+    if widths != "auto":
+        if not hasattr(widths, "__iter__"):  # single number
+            widths = cast(List[int], [widths for _ in range(len(data))])
+        else:
+            widths = list(widths)
     for i, col in enumerate(data):
         align = ALIGN_MAP.get(_aligns[i] if _aligns and i < len(_aligns) else "l")
-        col_width = len(col) if widths == "auto" else cast(List[int], widths)[i]
+        col_width = len(str(col)) if widths == "auto" else cast(List[int], widths)[i]
         tpl = "{:%s%d}" % (align, col_width)
         col = tpl.format(str(col))
         if show_colors:
