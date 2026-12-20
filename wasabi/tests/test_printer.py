@@ -234,3 +234,37 @@ def test_printer_no_print_raise_on_exit():
     with pytest.raises(SystemExit) as e:
         p.fail(err, exits=True)
     assert str(e.value).strip()[-len(err) :] == err
+
+
+def test_printer_no_print_zero_exit_code():
+    """Test that exits=0 preserves exit code 0 even when no_print=True."""
+    p = Printer(no_print=True, pretty=False)
+    with pytest.raises(SystemExit) as e:
+        p.good("Done.", exits=0)
+    assert e.value.code == 0
+
+
+def test_printer_loading_terminates_on_base_exception(monkeypatch):
+    """Test that loading() terminates and joins the spinner on BaseException."""
+    events = []
+
+    class DummyProcess:
+        def __init__(self, target, args=()):
+            self.target = target
+            self.args = args
+
+        def start(self):
+            events.append("start")
+
+        def terminate(self):
+            events.append("terminate")
+
+        def join(self):
+            events.append("join")
+
+    monkeypatch.setattr("wasabi.printer.Process", DummyProcess)
+    p = Printer(hide_animation=False)
+    with pytest.raises(KeyboardInterrupt):
+        with p.loading("Working..."):
+            raise KeyboardInterrupt()
+    assert events == ["start", "terminate", "join"]

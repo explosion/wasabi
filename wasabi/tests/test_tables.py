@@ -86,6 +86,46 @@ def test_row_single_widths():
     assert result == "a            bb           ccc       "
 
 
+def test_row_non_string_auto_widths():
+    result = row((1, 2.5, None))
+    assert result == "1   2.5   None"
+
+
+def test_table_and_row_single_use_iterables():
+    data = [("a", "bb", "ccc"), ("d", "ee", "fff")]
+    result = table(
+        data,
+        header=iter(["H1", "H2", "H3"]),
+        footer=iter(["F1", "F2", "F3"]),
+        divider=True,
+        widths=iter([4, 3, 5]),
+        aligns=iter(["l", "c", "r"]),
+    )
+    expected = table(
+        data,
+        header=["H1", "H2", "H3"],
+        footer=["F1", "F2", "F3"],
+        divider=True,
+        widths=[4, 3, 5],
+        aligns=["l", "c", "r"],
+    )
+    assert result == expected
+    assert table(
+        data,
+        header=iter(["H1", "H2", "H3"]),
+        footer=iter(["F1", "F2", "F3"]),
+        divider=True,
+    ) == table(
+        data,
+        header=["H1", "H2", "H3"],
+        footer=["F1", "F2", "F3"],
+        divider=True,
+    )
+    assert row(("a", "bb"), widths=iter([4, 3]), aligns=iter(["l", "r"])) == row(
+        ("a", "bb"), widths=[4, 3], aligns=["l", "r"]
+    )
+
+
 def test_table_multiline(header):
     data = [
         ("hello", ["foo", "bar", "baz"], "world"),
